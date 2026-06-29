@@ -3,12 +3,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List,Optional
 
-
+from src.core.engine_handler import EngineHandler
+from src.core.heuristic_agent import ChessAgents
 
 app=FastAPI(
     title="Chess Coach",
     version="1.0.0"
 )
+engine_handler=EngineHandler()
+chess_agents=ChessAgents()
 
 app.add_middleware(
     CORSMiddleware,
@@ -18,25 +21,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-#would be fed into the stockfish 
-class AnalyzeMoveRequest(BaseModel):
+class ChessRequest(BaseModel):
     fen:str
-    move_history:Optional[List[str]]=[]
 
-class Commentry(BaseModel):
-    evaluation:str
-    tactics_found:List[str]
-    commentry:str
+class Evaluation(BaseModel):
+    top_moves:List[dict]
+    threat_analysis:dict
 
-@app.get('/')
-async def root():
-    return {"message":"chess coach is running"}
 
-@app.post("analyze",response_model=Commentry)
-async def analyze(request:AnalyzeMoveRequest):
+@app.post("/analyze",response_model=Evaluation)
+async def analyze(request:ChessRequest):
+    top_moves=engine_handler.get_evaluations(request.fen)
+    threat_analysis = chess_agents.null_move(request.fen,engine_handler)
     return {
-        "evaluation":"+1.5",
-        "tactics_found":["forks"],
-        "commentry":"hiii"
+        "top_moves":top_moves,
+        "threat_analysis":threat_analysis
 
     }

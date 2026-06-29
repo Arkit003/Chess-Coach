@@ -12,6 +12,8 @@ class ChessAgents:
             if doesn't work if the king is in check tho.
 
             return: {'threat_detected': True, 'threatning_move': 'h7f7', 'changed_cp': 597}
+            or {"threat_detected":False,"changed_cp":changed_eval}(if the condition doesn't meet)
+            or {"threat_detected":False,"reason":"King in check"} (if king in check)
 
         """
         board=chess.Board(fen)
@@ -31,7 +33,7 @@ class ChessAgents:
                      "threatning_move":curr_evaluations[0]['move'],
                      "changed_cp":changed_eval}
         else:
-            evaluations={"threat_detected":False}
+            evaluations={"threat_detected":False,"changed_cp":changed_eval}
 
         # board.pop()#getting back the initial position(but not needed now )
         return evaluations
