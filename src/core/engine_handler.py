@@ -2,11 +2,11 @@ import chess
 import chess.engine
 
 
-
-
+#Todo : add a stockfish bar on the frontend board
+#Todo :Handle the issue commited to github
     
     
-# print(result.move)
+
 class EngineHandler:
     def __init__(self):
         self.engine=chess.engine.SimpleEngine.popen_uci(
@@ -31,7 +31,11 @@ class EngineHandler:
             evaluations.append(top_moves)
         # self.engine.quit()
         return evaluations
-    
+
+    def close(self):
+        if self.engine:
+            self.engine.quit()
+
 if __name__=="__main__":
     engine_handler=EngineHandler()
     res=engine_handler.get_evaluations("r4nk1/1r5q/1p1p1p1b/2p1pPpN/PpP1P1Q1/8/1B1P1KPR/R7 w - - 12 31")

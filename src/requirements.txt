@@ -4,3 +4,4 @@ python-chess
 pydantic
 requests
 python-dotenv
+groq
