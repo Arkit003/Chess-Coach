@@ -35,6 +35,7 @@ class Evaluation(BaseModel):
     commentary:str
 
 
+
 @app.post("/analyze",response_model=Evaluation)
 async def analyze(request:ChessRequest)->dict:
 
@@ -46,3 +47,12 @@ async def analyze(request:ChessRequest)->dict:
         "threat_analysis":threat_analysis,
         "commentary":commentary
     }
+
+class GameReviewRequest(BaseModel):
+    pgn:str
+class GameReviewResponse(BaseModel):
+    commentry:str
+
+@app.post("/game_review",response_model=GameReviewResponse)
+async def game_review(request:GameReviewRequest):
+    return "hi"
