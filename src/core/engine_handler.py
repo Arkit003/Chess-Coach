@@ -15,7 +15,9 @@ class EngineHandler:
 
     def get_evaluations(self,fen:str):
         '''
-        returns example: [{'move': 'h5f6', 'score': 719}, {'move': 'b2e5', 'score': 426}, {'move': 'a1h1', 'score': 309}]
+        returns example: [{'uci': 'h5f6', 'san': 'Nxf6+', 'score': 719}, 
+        {'uci': 'b2e5', 'san': 'Bxe5', 'score': 414}, 
+        {'uci': 'a1h1', 'san': 'Rah1', 'score': 316}]
         '''
 
         board=chess.Board(fen)
@@ -30,12 +32,25 @@ class EngineHandler:
             top_moves['score']=moves_info['score'].white().score(mate_score=10000)
             evaluations.append(top_moves)
         # self.engine.quit()
-        return evaluations
+        return self._converting_to_san(board,evaluations)
 
     def close(self):
         if self.engine:
             self.engine.quit()
+    
+    def _converting_to_san(self, board, top_moves):
+        converted = []
 
+        for move in top_moves:
+            chess_move = chess.Move.from_uci(move["move"])
+
+            converted.append({
+                "uci": move["move"],
+                "san": board.san(chess_move),
+                "score": move["score"],
+            })
+
+        return converted
 if __name__=="__main__":
     engine_handler=EngineHandler()
     res=engine_handler.get_evaluations("r4nk1/1r5q/1p1p1p1b/2p1pPpN/PpP1P1Q1/8/1B1P1KPR/R7 w - - 12 31")

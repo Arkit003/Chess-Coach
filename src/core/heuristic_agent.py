@@ -30,7 +30,7 @@ class ChessAgents:
             threat_detected=True
         if threat_detected==True:
             evaluations={"threat_detected":threat_detected,
-                     "threatning_move":curr_evaluations[0]['move'],
+                     "threatning_move":curr_evaluations[0]['san'],
                      "changed_cp":changed_eval}
         else:
             evaluations={"threat_detected":False,"changed_cp":changed_eval}

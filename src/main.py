@@ -5,6 +5,8 @@ from typing import List,Optional
 
 from src.core.engine_handler import EngineHandler
 from src.core.heuristic_agent import ChessAgents
+from src.llm.commentry import ChessLLM
+from src.llm.prompts import userprompt,commentryprompt
 
 app=FastAPI(
     title="Chess Coach",
@@ -12,6 +14,8 @@ app=FastAPI(
 )
 engine_handler=EngineHandler()
 chess_agents=ChessAgents()
+chess_llm=ChessLLM(userprompt,commentryprompt)
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -23,18 +27,22 @@ app.add_middleware(
 
 class ChessRequest(BaseModel):
     fen:str
+    move_played:str="Unknown"
 
 class Evaluation(BaseModel):
     top_moves:List[dict]
     threat_analysis:dict
+    commentary:str
 
 
 @app.post("/analyze",response_model=Evaluation)
-async def analyze(request:ChessRequest):
+async def analyze(request:ChessRequest)->dict:
+
     top_moves=engine_handler.get_evaluations(request.fen)
     threat_analysis = chess_agents.null_move(request.fen,engine_handler)
+    commentary=chess_llm.commentry(request.fen,top_moves,threat_analysis,request.move_played)
     return {
         "top_moves":top_moves,
-        "threat_analysis":threat_analysis
-
+        "threat_analysis":threat_analysis,
+        "commentary":commentary
     }

@@ -17,7 +17,7 @@ class ChessLLM:
         self.user_prompt=userprompt
         self.commentry_prompt=commentryprompt
 
-    def commentry(self,fen:str,top_moves,threat_analysis)->str:
+    def commentry(self,fen:str,top_moves,threat_analysis,move_played:str)->str:
         completion = self.client.chat.completions.create(
             model=self.model,
             messages=[
@@ -28,6 +28,7 @@ class ChessLLM:
             {
                 "role": "user",
                 "content": self.user_prompt.format(
+                    move_played=move_played,
                     fen=fen,
                     top_moves=top_moves,
                     threat_analysis=threat_analysis
@@ -48,23 +49,23 @@ class ChessLLM:
         return completion.choices[0].message.content.strip()
 
     
-if __name__=="__main__":
-    chess_llm=ChessLLM(userprompt,commentryprompt)
-    #testing code 
-    commmentry=chess_llm.commentry(
-        fen = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+# if __name__=="__main__":
+#     chess_llm=ChessLLM(userprompt,commentryprompt)
+#     #testing code 
+#     commmentry=chess_llm.commentry(
+#         fen = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
 
-        top_moves = [
-        {"move": "e7e5", "score": 23},
-        {"move": "c7c5", "score": 18},
-    ],
+#         top_moves = [
+#         {"move": "e7e5", "score": 23},
+#         {"move": "c7c5", "score": 18},
+#     ],
 
-    threat_analysis = {
-        "threat_detected": True,
-        "threatning_move": "d8h4",
-        "changed_cp": -180,
-    }
-    )
+#     threat_analysis = {
+#         "threat_detected": True,
+#         "threatning_move": "d8h4",
+#         "changed_cp": -180,
+#     }
+#     )
 
 
-    print(commmentry)
+#     print(commmentry)
