@@ -7,6 +7,8 @@ from src.core.engine_handler import EngineHandler
 from src.core.heuristic_agent import ChessAgents
 from src.llm.commentry import ChessLLM
 from src.llm.prompts import userprompt,commentryprompt
+from src.game_review.review import GameReview
+
 
 app=FastAPI(
     title="Chess Coach",
@@ -19,7 +21,7 @@ chess_llm=ChessLLM(userprompt,commentryprompt)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], #Todo:change this for conecting to the frontend.
+    allow_origins=["*"], #Todo:change this before conecting to the frontend.
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -35,6 +37,34 @@ class Evaluation(BaseModel):
     commentary:str
 
 
+class ReviewRequest(BaseModel):
+    pgn: str
+
+
+class GameInfo(BaseModel):
+    white_name: str
+    white_elo: str
+    black_name: str
+    black_elo: str
+    result: str
+
+
+class ReviewMove(BaseModel):
+    move_number: int
+    side: str
+
+    san: str
+    uci: str
+
+    fen_before: str
+    fen_after: str
+
+
+class ReviewSession(BaseModel):
+    game_info: GameInfo
+    moves: List[ReviewMove]
+
+
 
 @app.post("/analyze",response_model=Evaluation)
 async def analyze(request:ChessRequest)->dict:
@@ -48,11 +78,15 @@ async def analyze(request:ChessRequest)->dict:
         "commentary":commentary
     }
 
-class GameReviewRequest(BaseModel):
-    pgn:str
-class GameReviewResponse(BaseModel):
-    commentry:str
+@app.post("/review", response_model=ReviewSession)
+async def review(request: ReviewRequest):
 
-@app.post("/game_review",response_model=GameReviewResponse)
-async def game_review(request:GameReviewRequest):
-    return "hi"
+    review = GameReview(request.pgn)
+
+    return ReviewSession(
+        game_info=GameInfo(**review.pgn_info_parser()),
+        moves=[
+            ReviewMove(**move)
+            for move in review.reviews()
+        ]
+    )

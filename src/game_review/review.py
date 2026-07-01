@@ -1,4 +1,3 @@
-import re
 import chess.pgn
 import io
 #testing pgn
@@ -6,6 +5,11 @@ import io
 from src.game_review import pgn 
 
 class GameReview:
+
+    '''
+    Note: the Stringio wont read the pgn if its intended
+
+    '''
     def __init__(self, pgn_string: str):
         self.pgn = pgn_string
         
@@ -13,37 +17,28 @@ class GameReview:
         self.game = chess.pgn.read_game(pgn_io)
     
     def reviews(self):
-
         if self.game is None:
             return []
 
         board = self.game.board()
-        game_data = []
-        current_turn_dict = None
-        
+        timeline = []
+
         for node in self.game.mainline():
-            move_number = board.fullmove_number
-            is_white = board.turn == chess.WHITE
+            entry = {
+                "move_number": board.fullmove_number,
+                "side": "white" if board.turn == chess.WHITE else "black",
+                "fen_before": board.fen(),
+                "san": node.san(),
+                "uci": node.move.uci(),
+            }
 
-            san_move = node.san()
             board.push(node.move)
-            current_fen = board.fen()
 
-            if is_white:
-                current_turn_dict = {
-                    "turn": move_number,
-                    "white": san_move,
-                    "white_fen": current_fen,
-                    "black": None,
-                    "black_fen": None
-                }
-                game_data.append(current_turn_dict)
-            else:
-                if current_turn_dict:
-                    current_turn_dict['black'] = san_move
-                    current_turn_dict['black_fen'] = current_fen
-                    
-        return game_data
+            entry["fen_after"] = board.fen()
+
+            timeline.append(entry)
+
+        return timeline
 
     def pgn_info_parser(self):
         if self.game is None:
@@ -63,12 +58,10 @@ if __name__ == "__main__":
     
     game_review = GameReview(pgn_string=pgn)
 
-    # Test the header extraction
-    print("--- Game Info ---")
+    print(" Game Info")
     print(game_review.pgn_info_parser())
     
-    # Test the move extraction
-    print("\n--- Game Moves ---")
+    print("\nGame Moves")
     moves = game_review.reviews()
     if moves:
-        print(moves)
+        print(moves[0],moves[1])
