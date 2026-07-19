@@ -7,7 +7,7 @@ from src.core.engine_handler import EngineHandler
 from src.core.heuristic_agent import ChessAgents
 from src.llm.commentry import ChessLLM
 from src.llm.prompts import userprompt,commentryprompt
-from src.game_review.review import GameReview
+from game_review.review_service import GameReview
 from src.schema.schema import Evaluation,ChessRequest,ReviewSession,ReviewRequest,GameInfo,ReviewMove
 
 
