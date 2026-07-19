@@ -1,13 +1,13 @@
 import chess.pgn
 import io
-#testing pgn
 
 from src.game_review import pgn 
 
 class GameReview:
 
     '''
-    Note: the Stringio wont read the pgn if its intended
+    Note: the Stringio wont read the pgn if its intended it has to be in 
+    specific format
 
     '''
     def __init__(self, pgn_string: str):
