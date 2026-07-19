@@ -1,5 +1,6 @@
 import io
-import chess
+import chess.pgn
+from src.game_review import pgn
 
 class Parser:
     def __init__(self,pgn:str):
@@ -58,4 +59,16 @@ class Parser:
         
         return game_info
 
+
+if __name__ == "__main__":
+    
+    game_review = Parser(pgn)
+
+    print(" Game Info")
+    print(game_review.pgn_info_parser())
+    
+    print("\nGame Moves")
+    moves = game_review.reviews()
+    if moves:
+        print(moves[0],moves[1])
 

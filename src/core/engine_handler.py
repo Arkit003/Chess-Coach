@@ -3,7 +3,7 @@ import chess.engine
 
 
 #Todo : add a stockfish bar on the frontend board
-#Todo :Handles the issues commited to github
+#Todo :Handle the issues commited to github
     
     
 
@@ -33,7 +33,7 @@ class EngineHandler:
             top_moves['move']=moves_info['pv'][0].uci()
             top_moves['score']=moves_info['score'].white().score(mate_score=10000)
             evaluations.append(top_moves)
-        # self.engine.quit()
+        # self.engine.quit()        
         return self._converting_to_san(board,evaluations)
 
     def close(self):
@@ -55,7 +55,7 @@ class EngineHandler:
                 "score": move["score"],
             })
 
-        return converted
+        return converted        
     
 
 if __name__=="__main__":
