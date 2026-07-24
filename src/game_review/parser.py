@@ -1,22 +1,14 @@
-import chess.pgn
 import io
+import chess.pgn
+from src.game_review import testing_pgn
 
-from src.game_review import pgn 
+class Parser:
+    def __init__(self,pgn:str):
+        self.pgn=pgn
+        parsed_pgn=io.StringIO(self.pgn.strip())
+        self.game=chess.pgn.read_game(parsed_pgn)
 
-class GameReview:
-
-    '''
-    Note: the Stringio wont read the pgn if its intended it has to be in 
-    specific format
-
-    '''
-    def __init__(self, pgn_string: str):
-        self.pgn = pgn_string
-        
-        pgn_io = io.StringIO(self.pgn.strip())
-        self.game = chess.pgn.read_game(pgn_io)
-    
-    def reviews(self):
+    def game_info(self):
         if self.game is None:
             return []
 
@@ -26,7 +18,8 @@ class GameReview:
         for node in self.game.mainline():
             entry = {
                 "move_number": board.fullmove_number,
-                "side": "white" if board.turn == chess.WHITE else "black",
+                "move":node.move,
+                "side": board.turn,
                 "fen_before": board.fen(),
                 "san": node.san(),
                 "uci": node.move.uci(),
@@ -41,6 +34,18 @@ class GameReview:
         return timeline
 
     def pgn_info_parser(self):
+        """
+        Handles the header parsing of the pgn
+        
+        Returns:
+        game_info = {
+            "white_name":y,
+            "white_elo": 1453,
+            "black_name": x,
+            "black_elo": 456,
+            "result":1-0, 
+        }
+        """
         if self.game is None:
             return {}
         #the chess-python library already handles the headers we dont need to parse by regex
@@ -54,9 +59,10 @@ class GameReview:
         
         return game_info
 
+
 if __name__ == "__main__":
     
-    game_review = GameReview(pgn_string=pgn)
+    game_review = Parser(testing_pgn)
 
     print(" Game Info")
     print(game_review.pgn_info_parser())
@@ -65,3 +71,4 @@ if __name__ == "__main__":
     moves = game_review.reviews()
     if moves:
         print(moves[0],moves[1])
+

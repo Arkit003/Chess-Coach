@@ -3,7 +3,7 @@ import chess.engine
 
 
 #Todo : add a stockfish bar on the frontend board
-#Todo :Handle the issue commited to github
+#Todo :Handle the issues commited to github
     
     
 
@@ -15,6 +15,8 @@ class EngineHandler:
 
     def get_evaluations(self,fen:str):
         '''
+        Takes the fen of the Postion and gives out the Top 3 moves
+
         returns example: [{'uci': 'h5f6', 'san': 'Nxf6+', 'score': 719}, 
         {'uci': 'b2e5', 'san': 'Bxe5', 'score': 414}, 
         {'uci': 'a1h1', 'san': 'Rah1', 'score': 316}]
@@ -31,7 +33,7 @@ class EngineHandler:
             top_moves['move']=moves_info['pv'][0].uci()
             top_moves['score']=moves_info['score'].white().score(mate_score=10000)
             evaluations.append(top_moves)
-        # self.engine.quit()
+        # self.close()      
         return self._converting_to_san(board,evaluations)
 
     def close(self):
@@ -39,6 +41,9 @@ class EngineHandler:
             self.engine.quit()
     
     def _converting_to_san(self, board, top_moves):
+        """
+        Converting uci to san
+        """
         converted = []
 
         for move in top_moves:
@@ -50,7 +55,9 @@ class EngineHandler:
                 "score": move["score"],
             })
 
-        return converted
+        return converted        
+    
+
 if __name__=="__main__":
     engine_handler=EngineHandler()
     res=engine_handler.get_evaluations("r4nk1/1r5q/1p1p1p1b/2p1pPpN/PpP1P1Q1/8/1B1P1KPR/R7 w - - 12 31")

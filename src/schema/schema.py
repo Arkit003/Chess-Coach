@@ -15,6 +15,7 @@ class Evaluation(BaseModel):
 
 class ReviewRequest(BaseModel):
     pgn: str
+    move_idx:int
 
 
 class GameInfo(BaseModel):
@@ -39,3 +40,14 @@ class ReviewMove(BaseModel):
 class ReviewSession(BaseModel):
     game_info: GameInfo
     moves: List[ReviewMove]
+
+# SCHEMAS FOR OUR REVIEW ENDPOINT 
+class ReviewServiceOutput(BaseModel):
+    commentary:str
+
+class ReviewUploadRequest(BaseModel):
+    pgn:str
+
+class ReviewUploadResponse(BaseModel):
+    status:str
+    game_info:GameInfo

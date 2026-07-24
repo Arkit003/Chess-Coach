@@ -1,6 +1,6 @@
 
 #testing pgn
-pgn="""
+testing_pgn="""
 [Event "Live Chess"]
 [Site "Chess.com"]
 [Date "2026.07.01"]
