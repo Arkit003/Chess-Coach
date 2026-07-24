@@ -33,7 +33,7 @@ class EngineHandler:
             top_moves['move']=moves_info['pv'][0].uci()
             top_moves['score']=moves_info['score'].white().score(mate_score=10000)
             evaluations.append(top_moves)
-        # self.engine.quit()        
+        # self.close()      
         return self._converting_to_san(board,evaluations)
 
     def close(self):

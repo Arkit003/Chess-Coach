@@ -1,56 +1,62 @@
-    # import chess.pgn
-    # import io
+from src.game_review.session import ReviewSession
+from src.game_review.parser import Parser
+from src.core.engine_handler import EngineHandler
+from src.core.heuristic_agent import ChessAgents
+from src.llm.commentry import ChessLLM
 
-    # from src.game_review import pgn 
+#testing imports
+from src.llm.prompts import userprompt,commentryprompt
+from src.game_review import testing_pgn
 
-    # class GameReview:
+class ReviewService:
+    def __init__(self,pgn,engine_handler:EngineHandler,chess_agents:ChessAgents,chess_llm:ChessLLM):
+        self.engine_handler=engine_handler
+        self.chess_agents=chess_agents
+        self.chess_llm=chess_llm
+        self.session=self.create_session(pgn)
 
-    #     '''
-    #     Note: the Stringio wont read the pgn if its intended it has to be in 
-    #     specific format
+    def review_move(self,move_idx):
+        '''
+        Note- #TODO: not handles a new line from engine for now
 
-    #     '''
-    #     def __init__(self, pgn_string: str):
-    #         self.pgn = pgn_string
-            
-    #         pgn_io = io.StringIO(self.pgn.strip()) #Purposed as in the python-chess docs
-    #         self.game = chess.pgn.read_game(pgn_io)
+        gives our the commentry/analysis over the position with checking if it is actually in the 
+        cached analysis or not 
+        if not then generates the commentry 
         
-    #     def reviews(self):
-    #         if self.game is None:
-    #             return []
+        params:
+        move_idx
+        
+        Returns :
+        '''
+        if self.session.has_analysis(move_idx):
+            analysis=self.session.get_cached_analysis(move_idx)
+        else:
+            analysis=self._generate_analysis(move_idx)
+        
+        return analysis
+    
+    def _generate_analysis(self,move_idx):
+        before_fen=self.session.get_before_fen(move_idx)
+        top_moves=self.engine_handler.get_evaluations(before_fen)
+        # after_fen=self.session.get_after_fen(move_idx)
+        # after_eval=self.engine_handler.get_evaluations(after_fen)
+        move_played=self.session.get_move(move_idx)
 
-    #         board = self.game.board()
-    #         timeline = []
+        threat_analysis=self.chess_agents.null_move(before_fen,self.engine_handler)
 
-    #         for node in self.game.mainline():
-    #             entry = {
-    #                 "move_number": board.fullmove_number,
-    #                 "side": "white" if board.turn == chess.WHITE else "black",
-    #                 "fen_before": board.fen(),
-    #                 "san": node.san(),
-    #                 "uci": node.move.uci(),
-    #             }
+        analysis=self.chess_llm.commentry(before_fen,top_moves,threat_analysis,move_played)
 
-    #             board.push(node.move)
+        self.session.cache_analysis(move_idx,analysis)
+        return analysis
 
-    #             entry["fen_after"] = board.fen()
 
-    #             timeline.append(entry)
+    def create_session(self,pgn):
+        parser=Parser(pgn)
+        timeline=parser.game_info()
+        headers=parser.pgn_info_parser()
+        session=ReviewSession(timeline,headers)
+        return session
 
-    #         return timeline
-
-    #     def pgn_info_parser(self):
-    #         if self.game is None:
-    #             return {}
-    #         #the chess-python library already handles the headers we dont need to parse by regex
-    #         game_info = {
-    #             "white_name": self.game.headers.get("White", "White"),
-    #             "white_elo": self.game.headers.get("WhiteElo", "0"),
-    #             "black_name": self.game.headers.get("Black", "Black"),
-    #             "black_elo": self.game.headers.get("BlackElo", "0"),
-    #             "result": self.game.headers.get("Result", "No info")
-    #         }
-            
-    #         return game_info
+   
+        
 

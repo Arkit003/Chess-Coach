@@ -1,6 +1,6 @@
 import io
 import chess.pgn
-from src.game_review import pgn
+from src.game_review import testing_pgn
 
 class Parser:
     def __init__(self,pgn:str):

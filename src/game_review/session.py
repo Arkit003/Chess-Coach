@@ -1,6 +1,6 @@
 ##handles the current session
 
-class ReviewSesion:
+class ReviewSession:
     """
     handles the current game state for of the board and help in getting current state values
     and cache analysis
@@ -40,6 +40,11 @@ class ReviewSesion:
         return self.analysis_cache.get(idx)
     
     def cache_analysis(self,idx,analysis):
+        '''
+        Takes the move index and commentry and store it into the cache analysis.
+        Returns : Nothing
+        '''
+
         self._idx_checker(idx)
         self.analysis_cache[idx]=analysis
 
