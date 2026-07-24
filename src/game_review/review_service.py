@@ -48,6 +48,9 @@ class ReviewService:
 
         self.session.cache_analysis(move_idx,analysis)
         return analysis
+    
+    def get_game_info(self):
+        return self.session.headers
 
 
     def create_session(self,pgn):

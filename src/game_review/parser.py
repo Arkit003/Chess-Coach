@@ -19,7 +19,7 @@ class Parser:
             entry = {
                 "move_number": board.fullmove_number,
                 "move":node.move,
-                "side": "white" if board.turn == chess.WHITE else "black",
+                "side": board.turn,
                 "fen_before": board.fen(),
                 "san": node.san(),
                 "uci": node.move.uci(),
@@ -62,7 +62,7 @@ class Parser:
 
 if __name__ == "__main__":
     
-    game_review = Parser(pgn)
+    game_review = Parser(testing_pgn)
 
     print(" Game Info")
     print(game_review.pgn_info_parser())

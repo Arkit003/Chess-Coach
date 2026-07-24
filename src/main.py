@@ -1,23 +1,17 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from typing import List,Optional
 
-from src.core.engine_handler import EngineHandler
-from src.core.heuristic_agent import ChessAgents
-from src.llm.commentry import ChessLLM
-from src.llm.prompts import userprompt,commentryprompt
-from game_review.review_service import GameReview
-from src.schema.schema import Evaluation,ChessRequest,ReviewSession,ReviewRequest,GameInfo,ReviewMove
+from src.api.analyze import router as evaluation_router
+from src.api.review import router as review_service_router
+
 
 
 app=FastAPI(
     title="Chess Coach",
     version="1.0.0"
 )
-engine_handler=EngineHandler()
-chess_agents=ChessAgents()
-chess_llm=ChessLLM(userprompt,commentryprompt)
+
+
 
 
 app.add_middleware(
@@ -28,31 +22,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-
-
-
-@app.post("/analyze",response_model=Evaluation)
-async def analyze(request:ChessRequest)->dict:
-
-    top_moves=engine_handler.get_evaluations(request.fen)
-    threat_analysis = chess_agents.null_move(request.fen,engine_handler)
-    commentary=chess_llm.commentry(request.fen,top_moves,threat_analysis,request.move_played)
-    return {
-        "top_moves":top_moves,
-        "threat_analysis":threat_analysis,
-        "commentary":commentary
-    }
-
-@app.post("/review", response_model=ReviewSession)
-async def review(request: ReviewRequest):
-
-    review = GameReview(request.pgn)
-
-    return ReviewSession(
-        game_info=GameInfo(**review.pgn_info_parser()),
-        moves=[
-            ReviewMove(**move)
-            for move in review.reviews()
-        ]
+app.include_router(
+    router=evaluation_router
+)
+app.include_router(
+    router=review_service_router
     )
+
+
+
+    
