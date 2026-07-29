@@ -1,4 +1,4 @@
-# ♟️ Beyond Best Move — AI Chess Review
+# Beyond Best Move — AI Chess Review
 
 Beyond Best Move is an explainable AI-powered chess review application that analyzes PGN games and provides natural-language coaching for every move.
 
@@ -6,20 +6,20 @@ Unlike traditional chess engines that only display evaluation scores, Beyond Bes
 
 ---
 
-## ✨ Features
+## Features
 
-- 📄 Upload and review any PGN game
-- ♟️ Stockfish-powered position analysis
-- 🧠 Explainable AI commentary
-- ⚠️ Tactical threat detection using a Null Move heuristic
-- 💾 Cached move analysis for faster navigation
-- 🔄 Move-by-move review workflow
-- ⚡ FastAPI backend with a modular architecture
-- 🎨 React frontend
+- Upload and review any PGN game
+- Stockfish-powered position analysis
+- Explainable AI commentary
+- Tactical threat detection using a Null Move heuristic
+- Cached move analysis for faster navigation
+- Move-by-move review workflow
+- FastAPI backend with a modular architecture
+- React frontend
 
 ---
 
-# 🏗️ Architecture
+## Architecture
 
 ```text
                  PGN Upload
@@ -39,7 +39,7 @@ Unlike traditional chess engines that only display evaluation scores, Beyond Bes
     (Stockfish)                 (Null Move)
         │                           │
         └─────────────┬─────────────┘
-                      ▼
+                       ▼
                   Chess LLM
                       │
                       ▼
@@ -49,7 +49,7 @@ Unlike traditional chess engines that only display evaluation scores, Beyond Bes
 
 ---
 
-# 📂 Project Structure
+## Project Structure
 
 ```text
 src/
@@ -68,7 +68,7 @@ src/
 │   └── session.py
 │
 ├── llm/
-│   ├── commentry.py
+│   ├── commentary.py
 │   └── prompts.py
 │
 ├── schema/
@@ -80,9 +80,9 @@ src/
 
 ---
 
-# ⚙️ Backend Workflow
+## Backend Workflow
 
-## 1. Upload PGN
+### 1. Upload PGN
 
 **Endpoint**
 
@@ -97,9 +97,7 @@ The backend:
 - Stores a persistent `ReviewService`
 - Returns game metadata
 
----
-
-## 2. Analyze a Move
+### 2. Analyze a Move
 
 **Endpoint**
 
@@ -118,11 +116,11 @@ The backend:
 
 ---
 
-# 🧠 Explainable AI Pipeline
+## Explainable AI Pipeline
 
 The project intentionally separates chess reasoning from language generation.
 
-## ♟️ Stockfish
+### Stockfish
 
 Responsible for:
 
@@ -130,15 +128,11 @@ Responsible for:
 - Best move generation
 - Principal variation analysis
 
----
-
-## ⚠️ Heuristic Agent
+### Heuristic Agent
 
 Currently implemented:
 
-- Null Move heuristic
-
-The heuristic detects immediate tactical threats by allowing the opponent an extra move and observing the evaluation change.
+- Null Move heuristic — detects immediate tactical threats by allowing the opponent an extra move and observing the resulting evaluation change
 
 Planned heuristic modules:
 
@@ -151,13 +145,9 @@ Planned heuristic modules:
 - Passed pawns
 - Opening recognition
 
----
+### Chess LLM
 
-## 🤖 Chess LLM
-
-The language model **does not evaluate chess positions directly**.
-
-Instead, it receives:
+The language model does not evaluate chess positions directly. Instead, it receives:
 
 - Engine evaluations
 - Best moves
@@ -169,24 +159,21 @@ This architecture minimizes hallucinations while keeping chess reasoning grounde
 
 ---
 
-# 🛠️ Tech Stack
+## Tech Stack
 
-## Backend
-
+**Backend**
 - Python
 - FastAPI
 - Pydantic
 - python-chess
 - Stockfish
 
-## AI
-
+**AI**
 - Stockfish
-- Custom Explainable Heuristics
-- LLM-powered Commentary
+- Custom explainable heuristics
+- LLM-powered commentary
 
-## Frontend
-
+**Frontend**
 - React
 - TypeScript
 - Vite
@@ -196,22 +183,22 @@ This architecture minimizes hallucinations while keeping chess reasoning grounde
 
 ---
 
-# 🚀 Getting Started
+## Getting Started
 
-## Clone the repository
+### Clone the repository
 
 ```bash
 git clone https://github.com/<your-username>/Beyond-Best-Move.git
 cd Beyond-Best-Move
 ```
 
-## Install dependencies
+### Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Start the backend
+### Start the backend
 
 ```bash
 uvicorn src.main:app --reload
@@ -231,53 +218,34 @@ http://localhost:8000/docs
 
 ---
 
-# 📡 API Endpoints
+## API Endpoints
 
-## Upload a Game
-
-```http
-POST /review/upload
-```
-
-Uploads a PGN and initializes a review session.
+| Method | Endpoint | Description |
+|--------|-----------|-------------|
+| POST | `/review/upload` | Uploads a PGN and initializes a review session |
+| GET | `/review/move/{idx}` | Returns AI commentary for the selected move |
+| POST | `/analyze` | Standalone endpoint for testing engine evaluation and commentary generation on a single position |
 
 ---
 
-## Review a Move
+## Current Status
 
-```http
-GET /review/move/{idx}
-```
+**Completed**
+- PGN parsing
+- Review session management
+- FastAPI backend
+- Stockfish integration
+- Null Move heuristic
+- AI commentary generation
+- Move analysis caching
 
-Returns AI commentary for the selected move.
-
----
-
-## Analyze a Position
-
-```http
-POST /analyze
-```
-
-Standalone endpoint used for testing engine evaluation and commentary generation on a single position.
+**In progress**
+- React frontend
+- Additional heuristic modules
 
 ---
 
-# 📈 Current Status
-
-- ✅ PGN parsing
-- ✅ Review session management
-- ✅ FastAPI backend
-- ✅ Stockfish integration
-- ✅ Null Move heuristic
-- ✅ AI commentary generation
-- ✅ Move analysis caching
-- 🚧 React frontend
-- 🚧 Additional heuristic modules
-
----
-
-# 🗺️ Roadmap
+## Roadmap
 
 - Interactive game review interface
 - Move quality classification (Brilliant, Great, Good, Inaccuracy, Mistake, Blunder)
@@ -291,7 +259,7 @@ Standalone endpoint used for testing engine evaluation and commentary generation
 
 ---
 
-# 💡 Design Philosophy
+## Design Philosophy
 
 Beyond Best Move follows a **System 2 AI** approach.
 
@@ -301,6 +269,6 @@ This approach produces more reliable, transparent, and explainable feedback whil
 
 ---
 
-# 📄 License
+## License
 
 This project is released under the MIT License.
